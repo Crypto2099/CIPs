@@ -94,7 +94,7 @@ v1_witness = [
 ; In v2 witnesses are changed to a map with an optional type identifier.
 ; A default of 0 for "Witness Type Identifier" should be considered a COSE Signature from CIP-0008
 
-COSE_Headers = {
+COSE_Key = {
      1 : uint,              ; COSE Key Type
      3 : int,               ; COSE Key Algorithm
     -1 : uint,              ; EC Identifier
@@ -110,7 +110,7 @@ COSE_Payload = [
 
 COSE_Witness = {
   ? 0 : uint,           ; Witness Type Identifier (optional or 0)
-    1 : COSE_Headers,   ; COSE Header Object
+    1 : COSE_Key,       ; COSE Key, as returned by CIP-0030 signData
     2 : COSE_Payload,   ; COSE Signature Payload
 }
 
