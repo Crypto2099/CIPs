@@ -51,11 +51,11 @@ along with a number of other changes.
 
 `Version: 2`
 
-| Index | Name                                                 | Type  | Required | Notes                                                        |
-|-------|------------------------------------------------------|-------|----------|--------------------------------------------------------------|
-| 0     | Version                                              | UInt  | Yes      | Should be set to 2                                           |
-| 1     | [Registration Payload](#registration-payload-object) | Map   | Yes      | Object describing and providing details for the token policy | 
-| 2     | [Registration Witness](#registration-witness-array)  | Array | Yes      | Array of witness signatures used to validate the payload     |
+| Index | Name                                                 | Type  | Required | Notes                                                                                                                                                                  |
+|-------|------------------------------------------------------|-------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0     | Version                                              | UInt  | Yes      | Should be set to 2                                                                                                                                                     |
+| 1     | [Registration Payload](#registration-payload-object) | Map   | Yes      | Object describing and providing details for the registered scope                                                                                                       |
+| 2     | [Registration Witness](#registration-witness-array)  | Array | No       | Array of witness signatures used to validate the payload. Required for validation methods 0 and 2; a stake pool registration always includes the pool cold key witness |
 
 ### Registration Payload Object
 
@@ -65,14 +65,15 @@ metadata label of **867** has been chosen for the purposes of this standard.
 
 #### Fields
 
-| Index | Name              | Type   | Required | Notes/Examples                                                                                                                                                                                                                                    |
-|-------|-------------------|--------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1     | Scope             | Array  | Yes      | An array defining the scope of this registration (for greater compatibility with CPS-0001?). The first entry should be an unsigned integer value identifying the type of scope while the second entry addresses the specific scope of registration |
-| 2     | Feature Set       | Array  | Yes      | An array of unsigned integers specifying none or more CIP standards utilized by the tokens of this project. Should reference the assigned CIP number.                                                                                             |
-| 3     | Validation Method | Array  | Yes      | How should this payload be validated.                                                                                                                                                                                                             |
-| 4     | Nonce             | UInt   | Yes      | A simple cache-busting nonce. Recommend to use the blockchain slot height at the time of submission. Only the highest observed nonce value should be honored by explorers.                                                                        |
-| 6     | CIP Details       | Object | No       | If one or more of the CIPs addressed in the Feature Set have additionally defined metadata, it may be added here                                                                                                                                  | 
-| 7     | Calidus Key       | String | No       | An Ed25519 public key that is authorized by the owner to authenticate and sign messages on behalf of the _Scope_                                                                                                                                  |
+| Index | Name                                       | Type                                                     | Required | Notes/Examples                                                                                                                                                                                                                                     |
+|-------|--------------------------------------------|----------------------------------------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1     | Scope                                      | Array                                                    | Yes      | An array defining the scope of this registration (for greater compatibility with CPS-0001?). The first entry should be an unsigned integer value identifying the type of scope while the second entry addresses the specific scope of registration |
+| 2     | Feature Set                                | Array                                                    | Yes      | An array of unsigned integers specifying none or more CIP standards utilized by the tokens of this project. Should reference the assigned CIP number.                                                                                              |
+| 3     | Validation Method                          | Array                                                    | Yes      | How should this payload be validated.                                                                                                                                                                                                              |
+| 4     | Nonce                                      | UInt                                                     | Yes      | A simple cache-busting nonce. Recommend to use the blockchain slot height at the time of submission. Only the highest observed nonce value should be honored by explorers.                                                                         |
+| 5     | Oracle URI                                 | [URI Array](../CIP-0088/CIPs/common/README.md#uri-array) | No       | Reserved for future use, URI to an informational oracle API. Not currently used for stake pool registrations                                                                                                                                       |
+| 6     | [CIP Details](#6-cip-specific-information) | Object                                                   | No       | If one or more of the CIPs addressed in the Feature Set have additionally defined metadata, it may be added here                                                                                                                                   |
+| 7     | Calidus Key                                | Bytes                                                    | No       | An Ed25519 public key that is authorized by the owner to authenticate and sign messages on behalf of the _Scope_                                                                                                                                   |
 
 > The following fields (1-4) are required in all token registration submissions.
 
@@ -91,11 +92,11 @@ metadata.
 0. **Native Scripts**: Native scripts should be specified as an array with the
    first entry indicating the type (Native Script), the second entry indicating
    the script hash (Policy ID) and the third entry consisting of an array with
-   one or more 64-byte strings constituting the hex-encoded CBOR representation
-   of the Native Script itself. In this way, CIP-88 registration may be
-   submitted on-chain prior to any tokens being minted and can be used by
-   validators to confirm the legitimacy of the certificate without any secondary
-   information source.
+   one or more byte strings of at most 64 bytes each which, concatenated in
+   order, give the CBOR representation of the Native Script itself. In this way,
+   CIP-88 registration may be submitted on-chain prior to any tokens being
+   minted and can be used by validators to confirm the legitimacy of the
+   certificate without any secondary information source.
 1. **Stake Pool**: Stake pools are specified as an array with the first entry
    indicating the type (Stake Pool), the second entry is the Pool ID. The Pool
    ID is the blake2b-224 hash of the pool **cold** public key.
@@ -104,7 +105,7 @@ metadata.
 
 Native Script:
 <br />
-`[0, h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']` <br />
+`[0, h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', [h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']]` <br />
 Stake Pool:
 <br />
 `[1, h'71e3c37983775238704fad6d337ca632c713829292bf10a8e9fc50ad']`
@@ -132,7 +133,7 @@ providing additional context to the validation as required.
 
 | ID | Type                   | Format                              | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 |----|------------------------|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0  | Ed25519 Key Signature  | `[0]`                               | The most basic and simplistic approach to signing and validation. In this case the Registration Witness object could contain one or more pubkey + signed witness objects. The payload to be signed should be the hex-encoded CBOR representation of the Registration Payload object.                                                                                                                                                       |
+| 0  | Ed25519 Key Signature  | `[0]`                               | The most basic and simplistic approach to signing and validation. In this case the Registration Witness object could contain one or more pubkey + signed witness objects. In a version 2 registration the payload to be signed should be the `blake2b-256` hash of the CBOR encoding of the Registration Payload object, as described under [Registration Witness Array](#registration-witness-array).                                     |
 | 1  | Beacon/Reference Token | `[1, [h'<policyId>',h'<assetId>']]` | Similar to the approach utilized by [CIP-27](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0027). We could attach this metadata during a mint transaction for a specially formatted token under the policy ID in question. CIP-27 uses a "nameless" token that has an empty "Asset ID" for example. This may be a validation method that lends itself better to supporting token projects that are minted via Smart Contract. |
 | 2  | CIP-0008 Signature     | `[2]`                               | Follow the specifications in [CIP-0008] to verify signatures                                                                                                                                                                                                                                                                                                                                                                               |
 
@@ -160,7 +161,8 @@ this value always increases.
 
 To be utilized and expanded upon in a separate CIP, this should be a valid URI
 pointing to a source of additional, potentially dynamic information relating to
-the project and/or the tokens minted under it.
+the project and/or the tokens minted under it. The URI is given as a
+[URI Array](../CIP-0088/CIPs/common/README.md#uri-array).
 
 > This is not currently used for stake pool operator registrations.
 
@@ -184,8 +186,8 @@ The Calidus Key is an Ed25519 Public Key that is authorized to be used for
 signing authentication or update transactions in the future on behalf of the
 stake pool or native script being registered with this certificate.
 
-The Calidus Key should be provided as the byte-array (hex-encoded) public key
-that will be used for signing in the future. The active `Calidus Key` for the
+The Calidus Key should be provided as the raw 32 bytes of the public key that
+will be used for signing in the future. The active `Calidus Key` for the
 registered entity should be the highest nonce value valid registration. If the
 key is thought to be compromised previous keys may be invalidated by submitting
 a new on-chain registration with a higher nonce value.
@@ -212,16 +214,15 @@ the Cardano ecosystem.
 ###### Binary format
 
 In the header-byte, bits [7;4] indicate the type of key being used. The
-remaining four bits [3;0] are used to define the credential type. There are
-currently 1 types of credentials defined in the Cardano Conway era, this
-specification will allow us to define a maximum of 16 different types of keys in
-the future.
+remaining four bits [3;0] are used to define the credential type. This
+specification currently defines one key type and two credential types, and
+allows a maximum of 16 different types of keys to be defined in the future.
 
-```
+```text
   1 byte     variable length   
  <------> <-------------------> 
 ┌────────┬─────────────────────┐
-│ header │        key      │
+│ header │         key         │
 └────────┴─────────────────────┘
     🔎                          
     ╎          7 6 5 4 3 2 1 0  
@@ -263,10 +264,10 @@ available and utilized.
 1. Change #1: Signature Payload
     1. Version 1 of the standard used the hex-encoded CBOR of the Token
        Registration Payload Object as the signing payload.
-    2. Version 2 of this standard uses the `blake2b-256` hash of the hex-encoded
-       CBOR of the Token Registration Payload Object as the signing payload.
-       This change was made to better support signing using hardware wallets (
-       Ledger, Trezor, Keystone)
+    2. Version 2 of this standard uses the `blake2b-256` hash of the CBOR
+       encoding of the Token Registration Payload Object as the signing
+       payload. This change was made to better support signing using hardware
+       wallets (Ledger, Trezor, Keystone).
     3. Objects in the signing payload **MUST BE** in numerical order by index in
        order to ensure that hashes can be correctly parsed by downstream
        tooling.
@@ -285,14 +286,13 @@ available and utilized.
 
 The Witness Array **must** include a signature from the Pool Cold Key. The
 format of witnesses will depend on the validation method used although all v2+
-registrations should use the updated `blake2b-256` hash of the hex-encoded CBOR
-of the Token Registration Payload Object as the signature payload.
+registrations should use the updated `blake2b-256` hash of the CBOR encoding of
+the Token Registration Payload Object as the signature payload.
 
 ##### Version 1 Witness
 
-A CIP-88 v1 Witness is a simple array consisting of the hex-encoded byte array
-of the public key as the first entry and the hex-encoded byte array of the
-witness signature as the second entry.
+A CIP-88 v1 Witness is a simple array consisting of the public key bytes as the
+first entry and the witness signature bytes as the second entry.
 
 **Example**
 
@@ -309,11 +309,11 @@ witness signature as the second entry.
 
 CIP-88 v2 (this CIP) introduces the version 2 witness structure which is a map
 that allows us to provide additional scoped information for different witnesses
-to suite a variety of purposes.
+to suit a variety of purposes.
 
 **v2 Witness Schema**
 
-```cbor
+```cddl
 ; In v2 witnesses are changed to a map with an optional type identifier.
 ; A default of 0 for "Witness Type Identifier" should be considered a COSE Signature from CIP-0008
 
@@ -324,7 +324,7 @@ COSE_Key = {
     -2 : bytes .size (32),  ; Public Key
 }
 
-COSE_Sign1_Payload = [
+COSE_Payload = [
     bytes .size (41),
     uint,
     bytes .size (32),
@@ -332,9 +332,9 @@ COSE_Sign1_Payload = [
 ]
 
 COSE_Witness = {
-  ? 0 : uint,                ; Witness Type Identifier (optional or 0)
-    1 : COSE_Key,            ; COSE Key Header Object
-    2 : COSE_Sign1_Payload,  ; COSE Signature Payload
+  ? 0 : uint,           ; Witness Type Identifier (optional or 0)
+    1 : COSE_Key,       ; COSE Key, as returned by CIP-0030 signData
+    2 : COSE_Payload,   ; COSE Signature Payload
 }
 
 v2_witness = {
@@ -355,18 +355,18 @@ open to future expansion.
 The Witness Type identifier is optional for a COSE Witness and is assumed to be
 a value of `0`.
 
-**1: Witness Header or Public Key Identifier**
+**1: Witness Public Key or COSE Key**
 
 The `1` key is used to help identify the public key in the case of a simple
-signature witness or provides the COSE Signature Headers in the case of a COSE
-Witness (CIP-0008/CIP-0030).
+signature witness or provides the COSE Key in the case of a COSE Witness
+(CIP-0008/CIP-0030).
 
 **2: Witness Signature Payload**
 
 The `2` key is used to contain the actual signature payload for the witness. In
 the case of the COSE signing this will be an array of elements used in the
 validation process. In the case of a simple Ed25519 key signature, this will be
-a simple hex-encoded CBOR witness signature.
+the signature bytes.
 
 > **Note:** COSE Signing as described in CIP-0008 uses a boolean value as the
 > second entry of the COSE Payload to indicate whether the payload was hashed
@@ -377,8 +377,7 @@ a simple hex-encoded CBOR witness signature.
 > By default, the COSE Sign1 Payload contains an entry which is an object (map)
 > containing a `hashed` key and a boolean `true/false` value. This entire object
 > should be replaced with a simple `1` or `0` value representing the
-`true/false`
-> value of the `hashed` key.
+> `true/false` value of the `hashed` key.
 >
 > Example:
 > `{"hashed": true}` becomes `1` and `{"hashed": false}` becomes `0`. In most
@@ -441,6 +440,8 @@ This CIP is licensed under [CC-BY-4.0].
 [Version 2]: CIP88_Master_v2.cddl
 
 [CIP-0008]: https://github.com/cardano-foundation/CIPs/tree/master/CIP-0008
+
+[CIP-0030]: https://github.com/cardano-foundation/CIPs/tree/master/CIP-0030
 
 [CC-BY-4.0]: https://creativecommons.org/licenses/by/4.0/legalcode
 
