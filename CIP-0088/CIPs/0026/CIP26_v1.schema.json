@@ -1,5 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/CIPs/0026/CIP26_v1.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/0026/CIP26_v1.schema.json",
   "title": "CIP-26: Fungible Token",
   "description": "Additional context for a policy declaring support for fungible token standards",
   "type": "object",
@@ -30,15 +31,12 @@
                 "title": "Name",
                 "description": "The full display name of the token",
                 "type": "string",
-                "example": "spacecoins"
+                "examples": [
+                  "spacecoins"
+                ],
+                "maxLength": 64
               },
               "2": {
-                "title": "Symbol/Ticker",
-                "description": "The ticker or listing symbol for the token",
-                "type": "string",
-                "example": "SPACE"
-              },
-              "3": {
                 "title": "Description",
                 "description": "A short description for the token",
                 "type": "array",
@@ -46,26 +44,40 @@
                   "type": "string",
                   "maxLength": 64
                 },
-                "example": [
-                  "The OG Cardano Community Token","- whatever you do, your did it!"
+                "examples": [
+                  [
+                    "The OG Cardano Community Token",
+                    "- whatever you do, your did it!"
+                  ]
                 ]
+              },
+              "3": {
+                "title": "Symbol/Ticker",
+                "description": "The ticker or listing symbol for the token",
+                "type": "string",
+                "examples": [
+                  "SPACE"
+                ],
+                "maxLength": 64
               },
               "4": {
                 "title": "Decimals",
                 "description": "How many decimal places this token should be rendered with",
                 "type": "integer",
-                "example": 0,
+                "examples": [
+                  0
+                ],
                 "default": 0
               },
               "5": {
                 "title": "URL",
                 "description": "A URL to the project's web page",
-                "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json"
+                "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json"
               },
               "6": {
                 "title": "Logo",
                 "description": "A URI to the token's logo",
-                "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json"
+                "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json"
               },
               "7": {
                 "title": "Reference Token",

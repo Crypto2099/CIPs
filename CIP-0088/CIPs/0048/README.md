@@ -2,6 +2,9 @@
 
 `Version: 1`
 
+> **Note:** The CIP-48 proposal ([PR #249](https://github.com/cardano-foundation/CIPs/pull/249)) was closed in 2023
+> without being merged. This extension remains a draft.
+
 CIP-48 has been proposed to extend on-chain metadata formats to support "references" which could be:
 
 1. Shared/Repeated pieces of content
@@ -41,9 +44,13 @@ references declared within individual token metadata to be easily identified and
     48: {
         0: 1,
         1: {
-            0: '',
-            1: '',
-            2: {}
+            1: [
+                {
+                    0: "logo",
+                    1: "content",
+                    2: {}
+                }
+            ]
         }
     }
 }

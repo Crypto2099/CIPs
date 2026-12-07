@@ -4,7 +4,7 @@
 
 ## Top-Level Fields
 
-| index | name              | type   | required | notes                                                     |                                                     
+| index | name              | type   | required | notes                                                     |
 |-------|-------------------|--------|----------|-----------------------------------------------------------|
 | 0     | Version           | UInt   | No       | Default: 1, which version of this specification is in use |
 | 1     | Details Object #1 | Object | No       | An object describing the CIP-Specific fields              |
@@ -45,10 +45,7 @@ Describe the Foo field and what it's for here...
 
 Use a table and/or prose to describe the contents of the Stuff array here...
 
-**Example:** `[
-'Thing #1',
-'Thing #2'
-]`
+**Example:** `["Thing #1", "Thing #2"]`
 
 ## CIP-XXXX Example
 
@@ -57,15 +54,15 @@ Use a table and/or prose to describe the contents of the Stuff array here...
     XXXX: {                  ; CIP-Specific Identifier
         0: 1,                ; version
         1: {                 ; details object #1
-            0: 'Blah!'       ; Something
-            1: 492           ; Foo
+            0: "Blah!",      ; Something
+            1: 492,          ; Foo
             2: [             ; Stuff
-                'Thing #1',  ; Things...
-                'Thing #2'   ; More things...
+                "Thing #1",  ; Things...
+                "Thing #2"   ; More things...
             ]
         }
     }
-}  
+}
 ```
 
 

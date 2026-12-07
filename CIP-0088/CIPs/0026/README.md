@@ -1,4 +1,4 @@
-# CIP-88 Extension:  CIP-0026 | Fungible Tokens / Monetary Policy
+# CIP-88 Extension: CIP-0026 | Fungible Tokens / Monetary Policy
 
 `Version: 1`
 
@@ -15,8 +15,8 @@ currently housed in the [Cardano Token Registry](https://github.com/cardano-foun
 based on the format currently used in those registrations along with a few additional fields.
 
 Because it is possible that multiple fungible tokens could be minted under a single Policy ID, the format for CIP-26
-tokens is slightly different. Here we include an array of fungible token details inside an array to enable multiple
-tokens under the same policy to be registered in a single transaction.
+tokens is slightly different. Here we include an array of fungible token details objects to enable multiple tokens
+under the same policy to be registered in a single transaction.
 
 **Example:**
 
@@ -29,8 +29,8 @@ tokens under the same policy to be registered in a single transaction.
                 26: {
                     0: 1,
                     1: [
-                        [...Fungible Token 1 Details...],
-                        [...Fungible Token 2 Details...]
+                        {...Fungible Token 1 Details...},
+                        {...Fungible Token 2 Details...}
                     ]
                 }
             }
@@ -42,16 +42,16 @@ tokens under the same policy to be registered in a single transaction.
 
 ## Fungible Token Details Fields
 
-| index | name                                 | type                                  | required |
-|-------|--------------------------------------|---------------------------------------|----------|
-| 0     | [Subject](#0--subject)               | [Token Identifier](#token-identifier) | Yes      |
-| 1     | [Token Name](#1--token-name)         | String                                | Yes      |
-| 2     | [Description](#2--description)       | Array                                 | Yes      |
-| 3     | [Token Ticker](#3--token-ticker)     | String                                | No       |
-| 4     | [Token Decimals](#4--token-decimals) | Unsigned Integer                      | No       |
-| 5     | [Token Website](#5--token-website)   | [URI Array](#uri-array)               | No       |
-| 6     | [Token Image](#6--token-image)       | [URI Array](#uri-array)               | No       |
-| 7     | [Beacon Token](#7--beacon-token)     | [Token Identifier](#token-identifier) | No       |
+| index | name                                | type                                  | required |
+|-------|-------------------------------------|---------------------------------------|----------|
+| 0     | [Subject](#0-subject)               | [Token Identifier](#token-identifier) | Yes      |
+| 1     | [Token Name](#1-token-name)         | String                                | Yes      |
+| 2     | [Description](#2-description)       | Array                                 | Yes      |
+| 3     | [Token Ticker](#3-token-ticker)     | String                                | No       |
+| 4     | [Token Decimals](#4-token-decimals) | Unsigned Integer                      | No       |
+| 5     | [Token Website](#5-token-website)   | [URI Array](#uri-array)               | No       |
+| 6     | [Token Image](#6-token-image)       | [URI Array](#uri-array)               | No       |
+| 7     | [Beacon Token](#7-beacon-token)     | [Token Identifier](#token-identifier) | No       |
 
 ### Field Notes
 
@@ -87,7 +87,7 @@ A plain-text description for the token. This should be an array of zero or more 
 
 #### 3: Token Ticker
 
-***Type: String | Required: No | Default: [Token Name](#1--token-name)***
+***Type: String | Required: No | Default: [Token Name](#1-token-name)***
 
 A short "ticker" identifier for the token. Usually 1 to 5 characters.
 
@@ -98,7 +98,7 @@ A short "ticker" identifier for the token. Usually 1 to 5 characters.
 ***Type: Unsigned Integer | Required: No | Default: 0***
 
 How many decimal places this token should be treated as having to create a "whole unit". Default is 0 (no decimals).
-Lovelace has 6 decimal places (1.000001)
+ADA has 6 decimal places (1.000001 ADA is 1,000,001 Lovelace).
 
 **Example:** `6`
 
@@ -135,10 +135,8 @@ second entry MUST be the byte-encoded Asset ID.
 
 #### URI Array
 
-A URI Array ([Schema Definition](../common/uri-array.schema.json)) is an array of two or more strings that can be
-concatenated to create a valid URI. The first entry of the URI Array must define the _URI
-scheme_ (`https://, ar://, ipfs://, etc`) and subsequent entries define the path and any arguments that may be required
-(`www.spacecoins.io`).
+A URI Array is defined in [CIP-88 Common Properties](../common/README.md#uri-array), with a
+[Schema Definition](../common/uri-array.schema.json).
 
 **Example:**
 `["https://", "www.spacecoins.io"]`, `["ar://", "abc123"]`, `["ipfs://", "bafkreibva6x6dwxqksmnozg44vpixja6jlhm2w7ueydkyk4lpxbowdbqly"]`
@@ -171,13 +169,6 @@ scheme_ (`https://, ar://, ipfs://, etc`) and subsequent entries define the path
           "bafkreib3e5u4am2btduu5s76rdznmqgmmrd4l6xf2vpi4vzldxe25fqapy"
         ],
         7: [
-          [
-            "ipfs://",
-            "bafkreibva6x6dwxqksmnozg44vpixja6jlhm2w7ueydkyk4lpxbowdbqly"
-          ],
-          "3507afe1daf05498d764dce55e8ba41e4acecd5bf42606ac2b8b7dc2eb0c305e"
-        ],
-        8: [
           h'd894897411707efa755a76deb66d26dfd50593f2e70863e1661e98a0',
           h'7370616365636f696e74'
         ]

@@ -1,4 +1,4 @@
-# CIP-88 Extension: CIP-0066 | Datum Token Project Information
+# CIP-88 Extension: CIP-0068 | Datum Token Project Information
 
 `Version: 1`
 
@@ -22,15 +22,15 @@ relevant information under index #6, prefixed by the number of the CIP (25 or 68
 
 ## Token Collection Details Fields
 
-| index | name                | type     | required |
-|-------|---------------------|----------|----------|
-| 0     | Collection Name     | String   | Yes      |
-| 1     | Description         | Array    | No       |
-| 2     | Project Image       | UriArray | No       |
-| 3     | Project Banner      | UriArray | No       |
-| 4     | NSFW Flag           | 0 or 1   | No       |
-| 5     | Social Media        | Array    | No       |
-| 6     | Project/Artist Name | String   | No       |
+| index | name                | type                                       | required |
+|-------|---------------------|--------------------------------------------|----------|
+| 0     | Collection Name     | String                                     | Yes      |
+| 1     | Description         | Array                                      | No       |
+| 2     | Project Image       | [URI Array](../common/README.md#uri-array) | No       |
+| 3     | Project Banner      | [URI Array](../common/README.md#uri-array) | No       |
+| 4     | NSFW Flag           | 0 or 1                                     | No       |
+| 5     | Social Media        | Array                                      | No       |
+| 6     | Project/Artist Name | String                                     | No       |
 
 For details on what these fields represent and how they should be structured in the metadata, please refer to
 [Token Project Details](../common/Token-Project-Details_v1.md)

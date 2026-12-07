@@ -1,5 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/CIPs/0025/CIP25_v1.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/0025/CIP25_v1.schema.json",
   "title": "CIP-25: Token Project Details",
   "description": "Additional context for token policy declaring support for CIP-25 token metadata standards",
   "type": "object",
@@ -16,7 +17,7 @@
         "1": {
           "title": "Project Details",
           "description": "Describe top-level details about the Token Project",
-          "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/token-project-details_v1.schema.json"
+          "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/token-project-details_v1.schema.json"
         }
       },
       "required": [

@@ -3,5 +3,5 @@
 
 cip25-details = {
     ? 0 : uint,               ; version
-    1 : token-project-details   ; [CIP-0025 Token Project Details](../common/token-project-details.cddl)
+    1 : token-project-details   ; [CIP-0025 Token Project Details](../common/token-project-details_v1.cddl)
 }

@@ -1,25 +1,26 @@
 {
-  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json",
   "title": "URI Array",
-  "$comment": "Because Cardano has a 64-character per string limit in on-chain JSON. Long strings should be broken up into an array of string parts. Particularly helpful for URIs that point to a resource on the internet is breaking URIs by scheme and path. This allows explorers to quickly and easily identify the type of resource before proceeding.",
+  "$comment": "Because Cardano limits each on-chain metadata string to 64 bytes, long strings should be broken up into an array of string parts. Particularly helpful for URIs that point to a resource on the internet is breaking URIs by scheme and path. This allows explorers to quickly and easily identify the type of resource before proceeding. Concatenating every entry in order, with no separator added, gives the URI, which must be a valid URI as defined in RFC 3986, Section 3; JSON Schema cannot check that across entries. A valid URI contains only ASCII characters, so the 64-character maxLength equals the 64-byte on-chain limit.",
   "type": "array",
   "minItems": 2,
   "items": [
     {
       "title": "URI Scheme",
-      "description": "The protocol schema definition",
+      "description": "The URI scheme (RFC 3986, Section 3.1) followed by ':' and an optional '//'",
       "type": "string",
       "examples": [
         "https://",
         "ar://",
         "ipfs://"
       ],
-      "minLength": 4,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(//)?$",
       "maxLength": 64
     },
     {
       "title": "URI Path",
-      "description": "One or more strings (64-character limit) to compose the URI",
+      "description": "One or more strings (64-byte limit) to compose the URI",
       "type": "string",
       "minLength": 1,
       "maxLength": 64,

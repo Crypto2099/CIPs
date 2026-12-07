@@ -1,4 +1,6 @@
 {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/token-project-details_v1.schema.json",
   "title": "Project Details",
   "description": "Describe top-level details about the NFT Project",
   "type": "object",
@@ -21,12 +23,12 @@
     "2": {
       "title": "Project Image",
       "description": "Project icon image URI",
-      "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json"
+      "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json"
     },
     "3": {
       "title": "Project Banner Image",
       "description": "Project banner image URI",
-      "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json"
+      "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json"
     },
     "4": {
       "title": "Not Safe for Work Flag",
@@ -78,7 +80,7 @@
         {
           "title": "Social Network Link",
           "description": "A URI Array pointing to the social network resource",
-          "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/main/CIP-0088/common/uri-array.schema.json"
+          "$ref": "https://raw.githubusercontent.com/cardano-foundation/CIPs/master/CIP-0088/CIPs/common/uri-array.schema.json"
         }
       ]
     }

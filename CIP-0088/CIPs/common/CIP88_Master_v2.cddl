@@ -15,13 +15,16 @@ token-asset = [
     asset-id,
 ]
 
-; A uri should consist of a scheme and one or more path strings describing the path to the resource
+; A URI Array consists of a scheme and one or more path strings describing the path to the resource
 ; The first entry should contain the URI "Scheme" (e.g. "https://", "ftp://", "ar://", "ipfs://")
 ; One or more subsequent entries should describe the path of the URI
+; Concatenating every entry in order, with no separator added, gives the URI, which must be a valid RFC 3986 URI
+; (CIP-0088/CIPs/common/README.md)
+; The rule is named uri-array because the CDDL standard prelude already defines uri (RFC 8610, Appendix D)
 
-uri.scheme = text .size (5..64)
+uri.scheme = text .regexp "[A-Za-z][A-Za-z0-9+.-]*:(//)?" ; RFC 3986 scheme, then ":" and an optional "//"
 uri.path = text .size (1..64)
-uri = [
+uri-array = [
     uri.scheme,
     + uri.path,
 ]
@@ -33,14 +36,14 @@ uri = [
 ; where possible. Previously used numeric indexes should never be repurposed.
 
 cip-details = {
-    ? 25 : cip25-details,  ; ./cip/CIP-25_v1.cddl
-    ? 26 : cip26-details,  ; ./cip/CIP-26_v1.cddl
-    ? 27 : cip27-details,  ; ./cip/CIP-27_v1.cddl
-    ? 48 : cip48-details,  ; ./cip/CIP-48_v1.cddl
-    ? 60 : cip60-details,  ; ./cip/CIP-60_v1.cddl
-    ? 68 : cip68-details,  ; ./cip/CIP-68_v1.cddl
-    ? 86 : cip86-details,  ; ./cip/CIP-86_v1.cddl
-    ? 102 : cip102-details, ; ./cip/CIP-102_v1.cddl
+    ? 25 : cip25-details,  ; ../0025/CIP25_v1.cddl
+    ? 26 : cip26-details,  ; ../0026/CIP26_v1.cddl
+    ? 27 : cip27-details,  ; ../0027/CIP27_v1.cddl
+    ? 48 : cip48-details,  ; ../0048/CIP48_v1.cddl
+    ? 60 : cip60-details,  ; ../0060/CIP60_v1.cddl
+    ? 68 : cip68-details,  ; ../0068/CIP68_v1.cddl
+    ? 86 : cip86-details,  ; ../0086/CIP86_v1.cddl
+    ? 102 : cip102-details, ; ../0102/CIP102_v1.cddl
 }
 
 ; Registration Scopes
@@ -63,13 +66,9 @@ pool-scope = [
 ; 1 = "Beacon" or Reference Token Mint (CIP-27 "Nameless" Token)
 ; 2 = "CIP-0008" COSE Signature
 
-validation.method = uint;
-validation.context = string;
-
-validation-details = [
-    validation.method,
-    * validation.context,
-]
+validation-details = [0]                ; Ed25519 Key Signature
+                   / [1, token-asset]   ; Beacon or Reference Token, naming the token
+                   / [2]                ; CIP-0008 COSE Signature
 
 calidus-key = bytes .size (32) ; An Ed25519 public key that can be used to provide future updates/authentication
 
@@ -80,7 +79,7 @@ scope-details = {
       2 : [* uint],             ; Feature Set
       3 : validation-details,   ; Signature Method
       4 : uint,                 ; Nonce
-    ? 5 : uri,                  ; Oracle URI
+    ? 5 : uri-array,            ; Oracle URI
     ? 6 : cip-details,          ; CIP-specific details
     ? 7 : calidus-key,           ; An Ed25519 public key that is authorized for future updates/authentication
 }
@@ -131,4 +130,4 @@ cip88-registration = {
     ? 2 : witnesses
 }
 
-metadata = { 867 : uint => cip88-registration }
+metadata = { 867 : cip88-registration }

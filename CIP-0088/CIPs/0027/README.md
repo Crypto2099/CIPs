@@ -30,7 +30,8 @@ This should be a floating point number between 0.000000 - 1.000000 representing 
 
 ***Type: Array | Required: Yes***
 
-This should be an array containing a single Cardano Shelley-era address in BECH32 format to receive royalties
+This should be an array of strings which, concatenated in order, give a single Cardano Shelley-era address in BECH32
+format to receive royalties. Each string is at most 64 bytes long.
 
 **Example:** `[
 "addr_test1qqp7uedmne8vjzue66hknx87jspg56qhkm4gp6ahyw7kaahevmtcux",

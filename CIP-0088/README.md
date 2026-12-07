@@ -7,7 +7,7 @@ Authors:
     - Adam Dean <adam@crypto2099.io>
 Implementors:
     - VeriGlyph Nexus <https://nexus.veriglyph.io>
-    - VeriGlyph Seninel <https://seninel.veriglyph.io>
+    - VeriGlyph Sentinel <https://sentinel.veriglyph.io>
     - Cardano Signer <https://github.com/gitmachtl/cardano-signer?tab=readme-ov-file#cip-88v2-calidus-pool-key-mode>
 Discussions:
     - Original PR: https://github.com/cardano-foundation/CIPs/pull/467
@@ -155,11 +155,11 @@ standard MUST comply to the following criteria:
 
 `Version: 1`
 
-| Index | Name                                                 | Type  | Required | Notes                                                        |
-|-------|------------------------------------------------------|-------|----------|--------------------------------------------------------------|
-| 0     | Version                                              | UInt  | Yes      |                                                              |
-| 1     | [Registration Payload](#registration-payload-object) | Map   | Yes      | Object describing and providing details for the token policy | 
-| 2     | [Registration Witness](#registration-witness-array)  | Array | Yes      | Array of witness signatures used to validate the payload     |
+| Index | Name                                                 | Type  | Required | Notes                                                                                                                  |
+|-------|------------------------------------------------------|-------|----------|------------------------------------------------------------------------------------------------------------------------|
+| 0     | Version                                              | UInt  | No       |                                                                                                                        |
+| 1     | [Registration Payload](#registration-payload-object) | Map   | Yes      | Object describing and providing details for the token policy                                                           |
+| 2     | [Registration Witness](#registration-witness-array)  | Array | No       | Array of witness signatures used to validate the payload. Required for the Ed25519 Key Signature validation method (0) |
 
 ### Registration Payload Object
 
@@ -169,14 +169,14 @@ standard.
 
 #### Fields
 
-| Index | Name                                        | Type   | Required | Notes/Examples                                                                                                                                                                                                                                    |
-|-------|---------------------------------------------|--------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1     | Scope                                       | Array  | Yes      | An array defining the scope of this registration (for greater compatibility with CPS-0001?). The first entry should be an unsigned integer value identifying the type of scope while the second entry addresses the specific scope of registration |
-| 2     | Feature Set                                 | Array  | Yes      | An array of unsigned integers specifying none or more CIP standards utilized by the tokens of this project. Should reference the assigned CIP number.                                                                                             |
-| 3     | Validation Method                           | Array  | Yes      | How should this payload be validated.                                                                                                                                                                                                             |
-| 4     | Nonce                                       | UInt   | Yes      | A simple cache-busting nonce. Recommend to use the blockchain slot height at the time of submission. Only the highest observed nonce value should be honored by explorers.                                                                        |
-| 5     | Oracle URI                                  | Array  | No       | Reserved for future use, URI to an informational oracle API for this policy                                                                                                                                                                       |
-| 6     | [CIP Details](#6-cip-specific-information) | Object | No       | If one or more of the CIPs addressed in the Feature Set have additionally defined metadata, it may be added here                                                                                                                                  |
+| Index | Name                                       | Type                                           | Required | Notes/Examples                                                                                                                                                                                                                                     |
+|-------|--------------------------------------------|------------------------------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1     | Scope                                      | Array                                          | Yes      | An array defining the scope of this registration (for greater compatibility with CPS-0001?). The first entry should be an unsigned integer value identifying the type of scope while the second entry addresses the specific scope of registration |
+| 2     | Feature Set                                | Array                                          | Yes      | An array of unsigned integers specifying none or more CIP standards utilized by the tokens of this project. Should reference the assigned CIP number.                                                                                              |
+| 3     | Validation Method                          | Array                                          | Yes      | How should this payload be validated.                                                                                                                                                                                                              |
+| 4     | Nonce                                      | UInt                                           | Yes      | A simple cache-busting nonce. Recommend to use the blockchain slot height at the time of submission. Only the highest observed nonce value should be honored by explorers.                                                                         |
+| 5     | Oracle URI                                 | [URI Array](./CIPs/common/README.md#uri-array) | No       | Reserved for future use, URI to an informational oracle API for this policy                                                                                                                                                                        |
+| 6     | [CIP Details](#6-cip-specific-information) | Object                                         | No       | If one or more of the CIPs addressed in the Feature Set have additionally defined metadata, it may be added here                                                                                                                                   |
 
 The following fields are required in all token registration submissions.
 
@@ -194,13 +194,13 @@ etc.) should the specification become adopted and the community desire to expand
 
 0. **Native Scripts**: Native scripts should be specified as an array with the first entry indicating the type (Native
 Script), the second entry indicating the script hash (Policy ID) and the third entry consisting of an array with one or
-more 64-byte strings constituting the hex-encoded CBOR representation of the Native Script itself. In this way, CIP-88
-registration may be submitted on-chain prior to any tokens being minted and can be used by validators to confirm the
-legitimacy of the certificate without any secondary information source.
+more byte strings of at most 64 bytes each which, concatenated in order, give the CBOR representation of the Native
+Script itself. In this way, CIP-88 registration may be submitted on-chain prior to any tokens being minted and can be
+used by validators to confirm the legitimacy of the certificate without any secondary information source.
 
 **Example:**
 
-`[0, h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']`
+`[0, h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', [h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']]`
 
 #### 2. Feature Set
 
@@ -242,14 +242,17 @@ is always at least one greater than the previously registered value.
 #### 5. Data Oracle URI
 
 To be utilized and expanded upon in a separate CIP, this should be a valid URI pointing to a source of additional,
-potentially dynamic information relating to the project and/or the tokens minted under it.
+potentially dynamic information relating to the project and/or the tokens minted under it. The URI is given as a
+[URI Array](./CIPs/common/README.md#uri-array).
 
 **Example:**
 
-`[
-"https://",
-"oracle.mytokenproject.io/"
-]`
+```cbor
+[
+  "https://",
+  "oracle.mytokenproject.io/"
+]
+```
 
 #### 6. CIP-Specific Information
 
@@ -257,15 +260,16 @@ This entry, if present, should be a CIP ID indexed object containing additional 
 When and where possible the CIP-Specific registration should follow the CBOR-like declaration syntax to ensure that
 the content is well-formed and easily parseable.
 
-| CIP | Name                          | Version | Status | CDDL                                       | Rationale             |
-|-----|-------------------------------|---------|--------|--------------------------------------------|-----------------------|
-| 25  | Token Metadata                | 1       | Active | [CIP25_v1.cddl](./CIPs/0025/CIP25_v1.cddl) | [CIP-25](./CIPs/0025) |
-| 26  | Fungible Token Information    | 1       | Active | [CIP26_v1.cddl](./CIPs/0026/CIP26_v1.cddl) | [CIP-26](./CIPs/0026) |
-| 27  | Token Royalties               | 1       | Active | [CIP27_v1.cddl](./CIPs/0027/CIP27_v1.cddl) | [CIP-27](./CIPs/0027) |
-| 48  | Metadata References           | 1       | Draft  | [CIP48_v1.cddl](./CIPs/0048/CIP48_v1.cddl) | [CIP-48?](./CIPs/0048) |
-| 60  | Music Token Metadata          | 1       | Draft  | [CIP60_v1.cddl](./CIPs/0060/CIP60_v1.cddl) | [CIP-60](./CIPs/0060) |
-| 68  | Datum Token Metadata          | 1       | Active | [CIP68_v1.cddl](./CIPs/0068/CIP68_v1.cddl) | [CIP-68](./CIPs/0068) |
-| 86  | Token Metadata Update Oracles | 1       | Active | [CIP86_v1.cddl](./CIPs/0086/CIP86_v1.cddl) | [CIP-86](./CIPs/0086) |
+| CIP | Name                          | Version | Extension Status | CDDL                                         | Rationale              |
+|-----|-------------------------------|---------|------------------|----------------------------------------------|------------------------|
+| 25  | Token Metadata                | 1       | Active           | [CIP25_v1.cddl](./CIPs/0025/CIP25_v1.cddl)   | [CIP-25](./CIPs/0025)  |
+| 26  | Fungible Token Information    | 1       | Active           | [CIP26_v1.cddl](./CIPs/0026/CIP26_v1.cddl)   | [CIP-26](./CIPs/0026)  |
+| 27  | Token Royalties               | 1       | Active           | [CIP27_v1.cddl](./CIPs/0027/CIP27_v1.cddl)   | [CIP-27](./CIPs/0027)  |
+| 48  | Metadata References           | 1       | Draft            | [CIP48_v1.cddl](./CIPs/0048/CIP48_v1.cddl)   | [CIP-48?](./CIPs/0048) |
+| 60  | Music Token Metadata          | 1       | Draft            | [CIP60_v1.cddl](./CIPs/0060/CIP60_v1.cddl)   | [CIP-60](./CIPs/0060)  |
+| 68  | Datum Token Metadata          | 1       | Active           | [CIP68_v1.cddl](./CIPs/0068/CIP68_v1.cddl)   | [CIP-68](./CIPs/0068)  |
+| 86  | Token Metadata Update Oracles | 1       | Active           | [CIP86_v1.cddl](./CIPs/0086/CIP86_v1.cddl)   | [CIP-86](./CIPs/0086)  |
+| 102 | Royalty Datum Metadata        | 1       | Active           | [CIP102_v1.cddl](./CIPs/0102/CIP102_v1.cddl) | [CIP-102](./CIPs/0102) |
 
 ***Note: CIP-0068 Tokens***
 
@@ -277,7 +281,7 @@ should utilize the CIP-26 data structure to provide fungible token context.
 ***Beacon Token Registration***
 
 Where applicable to a specific CIP, the CIP-specific registration may refer to a "beacon token". This is standardized
-in this CIP as a two-element array consisting of the hex-encoded policy ID and asset ID of the token to be used as a
+in this CIP as a two-element array consisting of the byte-encoded policy ID and asset ID of the token to be used as a
 beacon token for the purposes of smart contract interactions. e.g. `[
 h'<policy_id>',
 h'<asset_id>'
@@ -328,8 +332,8 @@ h'<asset_id>'
   27: {
     0: 1,
     1: {
-      1: "0.05",
-      2: [
+      0: "0.05",
+      1: [
         "addr_test1qqp7uedmne8vjzue66hknx87jspg56qhkm4gp6ahyw7kaahevmtcux",
         "lpy25nqhaljc70094vfu8q4knqyv6668cvwhsq64gt89"
       ]
@@ -357,8 +361,8 @@ The signing payload should be the hex-encoded Token Registration Payload Object.
     h'23d0614301b0d554def300388c2e36b702a66e85432940f703a5ba93bfb1659a0717962b40d87523c507ebe24efbb12a2024bb8b14441785a93af00276a32e08'
   ],
   [
-    h'26bacc7b88e2b40701387c521cd0c50d5c0cfa4c6c6d7f0901395757',
-    h'secondSignatureByteString'
+    h'<second_public_key>',
+    h'<second_signature>'
   ]
 ]
 ```
@@ -373,9 +377,9 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
     0: 1,
     1: {
       1: [
-        0, 
-        h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', 
-        h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050'
+        0,
+        h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be',
+        [h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']
       ],
       2: [
         25,
@@ -429,8 +433,8 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
         27: {
           0: 1,
           1: {
-            1: "0.05",
-            2: [
+            0: "0.05",
+            1: [
               "addr_test1qqp7uedmne8vjzue66hknx87jspg56qhkm4gp6ahyw7kaahevmtcux",
               "lpy25nqhaljc70094vfu8q4knqyv6668cvwhsq64gt89"
             ]
@@ -444,8 +448,8 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
         h'23d0614301b0d554def300388c2e36b702a66e85432940f703a5ba93bfb1659a0717962b40d87523c507ebe24efbb12a2024bb8b14441785a93af00276a32e08'
       ],
       [
-        h'26bacc7b88e2b40701387c521cd0c50d5c0cfa4c6c6d7f0901395757',
-        h'secondWitnessByteString'
+        h'<second_public_key>',
+        h'<second_signature>'
       ]
     ]
   }
@@ -460,9 +464,9 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
     0: 1,
     1: {
       1: [
-        0, 
-        h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be', 
-        h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050'
+        0,
+        h'3668b628d7bd0cbdc4b7a60fe9bd327b56a1902e89fd01251a34c8be',
+        [h'8200581c4bdb4c5017cdcb50c001af21d2488ed2e741df55b252dd3ab2482050']
       ],
       2: [
         26
@@ -479,8 +483,8 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
           1: [
             {
               0: [
-                h"d894897411707efa755a76deb66d26dfd50593f2e70863e1661e98a0",
-                h"7370616365636f696e73"
+                h'd894897411707efa755a76deb66d26dfd50593f2e70863e1661e98a0',
+                h'7370616365636f696e73'
               ],
               1: "spacecoins",
               2: [
@@ -501,15 +505,8 @@ Below is a complete example of the hypothetical metadata payload for an NFT proj
                 "bafkreib3e5u4am2btduu5s76rdznmqgmmrd4l6xf2vpi4vzldxe25fqapy"
               ],
               7: [
-                [
-                  "ipfs://",
-                  "bafkreibva6x6dwxqksmnozg44vpixja6jlhm2w7ueydkyk4lpxbowdbqly"
-                ],
-                "3507afe1daf05498d764dce55e8ba41e4acecd5bf42606ac2b8b7dc2eb0c305e"
-              ],
-              8: [
-                h"d894897411707efa755a76deb66d26dfd50593f2e70863e1661e98a0",
-                h"7370616365636f696e74"
+                h'd894897411707efa755a76deb66d26dfd50593f2e70863e1661e98a0',
+                h'7370616365636f696e74'
               ]
             }
           ]
