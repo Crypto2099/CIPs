@@ -126,6 +126,7 @@ We define the following set of common prefixes with their corresponding semantic
 | `addr_test`         | Testnet address                                       | Network tag, payment credential and optional stake credential |
 | `stake`             | Mainnet stake address                                 | Network tag and stake credential                              |
 | `stake_test`        | Testnet stake address                                 | Network tag and stake credential                              |
+| `calidus`           | Calidus key identifier                                | Calidus credential, see [CIP-0151]                            |
 | `drep`              | DRep identifier                                       | DRep credential, see [CIP-0129]                               |
 | `cc_cold`           | Constitutional committee cold identifier              | Constitutional committee cold credential, see [CIP-0129]      |
 | `cc_hot`            | Constitutional committee hot identifier               | Constitutional committee hot credential, see [CIP-0129]       |
@@ -157,6 +158,7 @@ In order to make it easy to keep up with updates to this specification, we inclu
 
 | ID  | Date        | Summary of changes                                              | Pull Request                                                  |
 | --- | ---         | ---                                                             | ---                                                           |
+| 4   | 2026-12-07  | Defined bech32 prefix for Calidus key identifiers               | [#????](https://github.com/cardano-foundation/CIPs/pull/????) |
 | 2   | 2025-05-13  | Defined bech32 prefixes for extended pool operator keys         | [#1036](https://github.com/cardano-foundation/CIPs/pull/1036) |
 | 1   | 2025-04-22  | Defined bech32 prefixes for genesis keys and created changelog. | [#1027](https://github.com/cardano-foundation/CIPs/pull/1027) |
 
@@ -225,3 +227,4 @@ This CIP is licensed under [Apache-2.0](https://www.apache.org/licenses/LICENSE-
 [CIP-0014]: https://github.com/cardano-foundation/CIPs/blob/645243e30b5aae109a70ec2b47af70dcc808bc56/CIP-0014
 [CIP-0105]: https://github.com/cardano-foundation/CIPs/blob/master/CIP-0105/README.md
 [CIP-0129]: https://github.com/cardano-foundation/CIPs/blob/master/CIP-0129/README.md
+[CIP-0151]: https://github.com/cardano-foundation/CIPs/blob/master/CIP-0151/README.md
